@@ -25,7 +25,7 @@ const TAP: Synth = Synth {
     brightness: 0.3,
     decay: 0.02,
     delay: 0.0,
-    volume: 0.3,
+    volume: 0.2,
     seed: 0,
 };
 /// Noise brightness of a hind paw tap; hind paws land a little heavier and duller than `TAP`.
@@ -41,7 +41,7 @@ const SCUFF: Synth = Synth {
     brightness: 0.15,
     decay: 0.06,
     delay: 0.0,
-    volume: 0.3,
+    volume: 0.1,
     seed: 0,
 };
 

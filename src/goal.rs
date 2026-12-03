@@ -51,10 +51,15 @@ impl Plugin for GoalPlugin {
         app.add_plugins((GoalEffectsPlugin, GoalSoundPlugin))
             .add_message::<GoalScored>()
             .add_message::<GoalMoved>()
+            .init_resource::<Score>()
             .add_systems(Startup, spawn_goal)
-            .add_systems(Update, (detect_goals, relocate_goals).chain());
+            .add_systems(Update, (detect_goals, (relocate_goals, count_goals)).chain());
     }
 }
+
+/// Number of goals scored so far.
+#[derive(Resource, Clone, Copy, Debug, Default)]
+pub struct Score(pub u32);
 
 /// Marker for a goal. Its origin is on the ground in the middle of the opening.
 #[derive(Component)]
@@ -155,6 +160,14 @@ fn detect_goals(
                 scored.write(GoalScored { goal, ball, point: goal_transform.transform_point(crossing) });
             }
         }
+    }
+}
+
+/// Adds each goal scored to the `Score`.
+fn count_goals(mut scored: MessageReader<GoalScored>, mut score: ResMut<Score>) {
+    let goals = scored.read().count() as u32;
+    if goals > 0 {
+        score.0 += goals;
     }
 }
 

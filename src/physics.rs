@@ -171,7 +171,14 @@ pub fn ground(y: f32) -> (Name, RigidBody, Collider, CollisionLayers, Transform)
 ///
 /// The wall's thickness extends to the right of `from -> to` (seen from above), and it is
 /// lengthened by `thickness` at both ends so neighbouring walls overlap at outward corners.
-pub fn wall(from: Vec2, to: Vec2, thickness: f32, height: f32) -> (Name, RigidBody, Collider, Transform) {
+/// Its `restitution` uses the `Max` combine rule, so it wins over anything less bouncy it hits.
+pub fn wall(
+    from: Vec2,
+    to: Vec2,
+    thickness: f32,
+    height: f32,
+    restitution: f32,
+) -> (Name, RigidBody, Collider, Restitution, Transform) {
     let along = to - from;
     let dir = along.normalize_or(Vec2::X);
     let outward = Vec2::new(-dir.y, dir.x);
@@ -180,6 +187,7 @@ pub fn wall(from: Vec2, to: Vec2, thickness: f32, height: f32) -> (Name, RigidBo
         Name::new("Wall"),
         RigidBody::Static,
         Collider::cuboid(along.length() + thickness * 2.0, height, thickness),
+        Restitution::new(restitution).with_combine_rule(CoefficientCombine::Max),
         Transform::from_xyz(mid.x, height * 0.5, mid.y)
             .with_rotation(Quat::from_rotation_y(-dir.y.atan2(dir.x))),
     )
@@ -213,10 +221,11 @@ pub fn outline_walls(
     outline: &[Vec2],
     thickness: f32,
     height: f32,
-) -> Vec<(Name, RigidBody, Collider, Transform)> {
+    restitution: f32,
+) -> Vec<(Name, RigidBody, Collider, Restitution, Transform)> {
     (0..outline.len())
         .map(|i| (outline[i], outline[(i + 1) % outline.len()]))
         .filter(|(from, to)| from.distance(*to) > f32::EPSILON)
-        .map(|(from, to)| wall(from, to, thickness, height))
+        .map(|(from, to)| wall(from, to, thickness, height, restitution))
         .collect()
 }

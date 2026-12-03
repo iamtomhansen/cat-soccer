@@ -14,6 +14,8 @@ const WALL_THICKNESS: f32 = 0.1;
 const WALL_HEIGHT: f32 = 1.0;
 /// Length cut off from corners to form a 45-degree wall (stops things from getting stuck).
 const WALL_BEVEL: f32 = 0.15;
+/// Bounciness of the walls, from 0 (dead) to 1 (perfectly elastic). Wins over the ball's own.
+const WALL_RESTITUTION: f32 = 0.85;
 /// Brightness of the sunlight.
 const SUN_ILLUMINANCE: f32 = 12_000.0;
 /// Farthest distance from camera that gets shadows. Bevy's default (150) is way bigger than needed here.
@@ -89,7 +91,7 @@ fn spawn_arena(mut commands: Commands, bounds: Res<ArenaBounds>) {
     commands.spawn(ground(0.0));
 
     // Invisible walls around the ground plane.
-    for wall in outline_walls(bounds.outline(), WALL_THICKNESS, WALL_HEIGHT) {
+    for wall in outline_walls(bounds.outline(), WALL_THICKNESS, WALL_HEIGHT, WALL_RESTITUTION) {
         commands.spawn(wall);
     }
 

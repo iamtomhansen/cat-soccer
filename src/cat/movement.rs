@@ -13,7 +13,7 @@ const STICK_DEADZONE: f32 = 0.05;
 /// Seconds the cat takes to go from standstill to `CAT_SPEED`.
 const ACCELERATION_SECONDS: f32 = 0.2;
 /// How quickly the cat turns to face its heading.
-const TURN_RATE: f32 = 12.0;
+const TURN_RATE: f32 = 10.0;
 /// Intended speeds below this don't turn the cat, so it keeps its heading as it stops.
 const MIN_TURN_SPEED: f32 = 0.01;
 /// Fraction of `CAT_SPEED` above which an idle cat starts walking.
@@ -47,6 +47,9 @@ pub struct CatMotion {
     pub intended_velocity: Vec3,
     /// Velocity the cat actually moved at last frame, after sliding along walls.
     pub velocity: Vec3,
+    /// How fast the cat turned last frame, in radians per second; positive turns left
+    /// (anticlockwise seen from above).
+    pub yaw_rate: f32,
     /// Current movement state.
     pub state: MoveState,
 }
@@ -78,6 +81,8 @@ pub fn move_cat(
     for (entity, mut transform, mut motion, collider) in &mut cats {
         let delta = (target_velocity - motion.intended_velocity).clamp_length_max(max_delta_v);
         motion.intended_velocity += delta;
+
+        let start_rotation = transform.rotation;
 
         // Turn towards the input before moving, so move-and-slide's depenetration pass pushes a
         // turning collider out of walls in the same frame. Facing the input (not the measured
@@ -123,6 +128,11 @@ pub fn move_cat(
         // (Move-and-slide's projected velocity flickers between frames at a wall.)
         if time.delta_secs() > 0.0 {
             motion.velocity = (transform.translation - start).with_y(0.0) / time.delta_secs();
+            let (axis, angle) = (transform.rotation * start_rotation.inverse()).to_axis_angle();
+            // `to_axis_angle` gives angles in 0..2π; wrap to -π..π so small turns stay small.
+            let angle = (angle + std::f32::consts::PI).rem_euclid(std::f32::consts::TAU)
+                - std::f32::consts::PI;
+            motion.yaw_rate = axis.y.signum() * angle / time.delta_secs();
         }
 
         let speed = motion.speed();

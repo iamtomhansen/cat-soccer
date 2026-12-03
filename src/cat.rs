@@ -1,12 +1,14 @@
 //! Entry point for the cat-related code.
 
 pub mod animation;
+pub mod dribble;
 pub mod movement;
 pub mod sound;
 
 use bevy::prelude::*;
 
 use animation::{cat_animation_config, CatAnimationPlugin, CatAnimator};
+use dribble::CatDribblePlugin;
 use movement::{CatMotion, CatMovementPlugin};
 use avian3d::prelude::{CustomPositionIntegration, NoTransformEasing, RigidBody, SleepingDisabled};
 
@@ -33,6 +35,7 @@ impl Plugin for CatPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins((
             CatMovementPlugin,
+            CatDribblePlugin,
             CatAnimationPlugin,
             CatSoundPlugin,
         ))
